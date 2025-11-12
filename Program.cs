@@ -1,18 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace task_2_2
+﻿namespace task_2_2
 {
     public abstract class Worker
     {
         public string Name { get; set; }
-        public string Position { get; set; }
+        public string Position { get; set; } = string.Empty;
         public int WorkDay { get; set; }
 
-        public Worker(string name)
+        public Worker(string name, int workDay)
         {
             Name = name;
+            WorkDay = workDay;
         }
 
         public void Call()
@@ -36,39 +33,39 @@ namespace task_2_2
     public class Developer : Worker
     {
         public Developer(string name, int workDay)
-            : base(name)
+            : base(name, workDay)
         {
             Position = "developer";
-            WorkDay = workDay;
         }
 
         public override void FillWorkDay()
         {
-            Console.WriteLine($"\nworkday: {Name} ({Position})");
+            Console.WriteLine($"\nWorkday Start: {Name} ({Position}) ");
             WriteCode();
             Call();
             Relax();
             WriteCode();
+            Console.WriteLine($"Workay End: {Name}");
         }
     }
+
     public class Manager : Worker
     {
         private readonly Random _random;
 
         public Manager(string name, int workDay)
-            : base(name)
+            : base(name, workDay)
         {
             Position = "manager";
-            WorkDay = workDay;
             _random = new Random();
         }
 
         public override void FillWorkDay()
         {
-            Console.WriteLine($"\nworkday: {Name} ({Position})");
+            Console.WriteLine($"\nWorkday Start: {Name} ({Position})");
 
             int calls1 = _random.Next(1, 11);
-            Console.WriteLine($"(random: {calls1} calls)");
+            Console.WriteLine($"(Random: {calls1} initial calls)");
             for (int i = 0; i < calls1; i++)
             {
                 Call();
@@ -76,12 +73,13 @@ namespace task_2_2
 
             Relax();
 
-            int calls2 = _random.Next(1, 6);
-            Console.WriteLine($"(random: {calls2} calls after rest)");
+            int calls2 = _random.Next(1, 10);
+            Console.WriteLine($"(Random: {calls2} calls after rest)");
             for (int i = 0; i < calls2; i++)
             {
                 Call();
             }
+            Console.WriteLine($"Workday End: {Name}");
         }
     }
 
@@ -99,25 +97,40 @@ namespace task_2_2
         public void AddWorker(Worker worker)
         {
             workers.Add(worker);
-            Console.WriteLine($" worker {worker.Name} ({worker.Position}) is added {Name}.");
+            Console.WriteLine($"Worker {worker.Name} ({worker.Position}) is added to team {Name}.");
+        }
+
+        public List<Worker> GetWorkers()
+        {
+            return workers;
         }
 
         public void ShowTeamInfo()
         {
-            Console.WriteLine($"\n INFORMATION ABOUT TEAM: {Name} ");
-            Console.WriteLine("workers:");
+            Console.WriteLine($"\nInformation About Team: {Name}");
+            if (workers.Count == 0)
+            {
+                Console.WriteLine("team is empty");
+                return;
+            }
+            Console.WriteLine("Workers:");
             foreach (var worker in workers)
             {
-                Console.WriteLine($"- {worker.Name} ({worker.Position})");
+                Console.WriteLine($"- {worker.Name} - {worker.Position}");
             }
         }
 
         public void ShowDetailedInfo()
         {
-            Console.WriteLine($"\n FULL INFORMATION ABOUT TEAM : {Name} ");
+            Console.WriteLine($"\nFull Information About Team: {Name}");
+            if (workers.Count == 0)
+            {
+                Console.WriteLine("team is empty");
+                return;
+            }
             foreach (var worker in workers)
             {
-                Console.WriteLine($" {worker.Name} - {worker.Position} - {worker.WorkDay} work days");
+                Console.WriteLine($" > {worker.Name} - {worker.Position} - {worker.WorkDay} work days");
             }
         }
     }
@@ -126,30 +139,109 @@ namespace task_2_2
     {
         static void Main(string[] args)
         {
+            Team team = new Team("Development Team");
+            Random random = new Random();
 
-            Developer dev1 = new Developer("Victor", 22);
-            Developer dev2 = new Developer("Shasha", 18);
+            Console.WriteLine("Team Management Console");
+            Console.WriteLine("\nAvailable commands:");
+            Console.WriteLine("  add <Name> <Position> - Add a new worker (Position: developer, manager)");
+            Console.WriteLine("  info                  - Show team workers' names and positions");
+            Console.WriteLine("  full                  - Show detailed info (Name, Position, WorkDay)");
+            Console.WriteLine("  workday <Name>        - Run the workday simulation for a specific worker");
+            Console.WriteLine("  exit                  - Exit the program");
 
-            Manager manager1 = new Manager("Alex", 15);
-            Manager manager2 = new Manager("Mary", 20);
+            while (true)
+            {
+                Console.Write("\nEnter command: ");
+                string input = Console.ReadLine()?.Trim() ?? "";
 
-            dev1.FillWorkDay();
-            manager1.FillWorkDay();
-            manager2.FillWorkDay();
+                if (string.IsNullOrEmpty(input))
+                {
+                    continue;
+                }
 
-            Console.WriteLine("\n\nTEAM MANAGEMENT");
-            Team team = new Team("new Development Team");
+                string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                string command = parts[0].ToLower();
 
-            team.AddWorker(dev1);
-            team.AddWorker(dev2);
-            team.AddWorker(manager1);
-            team.AddWorker(manager2);
+                try
+                {
+                    switch (command)
+                    {
+                        case "add":
+                            if (parts.Length == 3)
+                            {
+                                string name = parts[1];
+                                string position = parts[2].ToLower();
 
-            team.ShowTeamInfo();
-            team.ShowDetailedInfo();
+                                int workDays = random.Next(15, 25);
+                                Worker newWorker = null;
 
-            Console.WriteLine("\n\nexit");
-            Console.ReadKey();
+                                if (position == "developer")
+                                {
+                                    newWorker = new Developer(name, workDays);
+                                }
+                                else if (position == "manager")
+                                {
+                                    newWorker = new Manager(name, workDays);
+                                }
+                                else
+                                {
+                                    Console.WriteLine($" Error: Unknown position '{parts[2]}'. Use 'developer' or 'manager'.");
+                                    continue;
+                                }
+
+                                team.AddWorker(newWorker);
+                            }
+                            else
+                            {
+                                Console.WriteLine("Usage: add <Name> <Position>");
+                            }
+                            break;
+
+                        case "info":
+                            team.ShowTeamInfo();
+                            break;
+
+                        case "full":
+                            team.ShowDetailedInfo();
+                            break;
+
+                        case "workday":
+                            if (parts.Length == 2)
+                            {
+                                string nameToFind = parts[1];
+
+                                Worker worker = team.GetWorkers().FirstOrDefault(w => w.Name.Equals(nameToFind, StringComparison.OrdinalIgnoreCase));
+
+                                if (worker != null)
+                                {
+                                    worker.FillWorkDay();
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"Error: Worker '{nameToFind}' is  not found in the team.");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine("Usage: workday <Name>");
+                            }
+                            break;
+
+                        case "exit":
+                            Console.WriteLine("\nbye!");
+                            return;
+
+                        default:
+                            Console.WriteLine($"Unknown command: {command}");
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"An unexpected error occurred: {ex.Message}");
+                }
+            }
         }
     }
 }

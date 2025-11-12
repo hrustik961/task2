@@ -12,3 +12,4 @@ C:\Users\HP\OneDrive\Desktop\ооп\task_2.2\obj\Debug\net9.0\refint\task_2.2.dl
 C:\Users\HP\OneDrive\Desktop\ооп\task_2.2\obj\Debug\net9.0\task_2.2.pdb
 C:\Users\HP\OneDrive\Desktop\ооп\task_2.2\obj\Debug\net9.0\task_2.2.genruntimeconfig.cache
 C:\Users\HP\OneDrive\Desktop\ооп\task_2.2\obj\Debug\net9.0\ref\task_2.2.dll
+C:\Users\HP\OneDrive\Desktop\ооп\task_2.2\obj\Debug\net9.0\task_2.2.sourcelink.json
